@@ -1,0 +1,41 @@
+# Node
+node_modules/
+npm-debug.log*
+coverage/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+!**/certs/*-bundle.pem
+*.key
+vault-keys*.json
+kubeconfig*
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+*.tfplan
+
+# Helm
+charts/*/charts/
+charts/*/Chart.lock.tmp
+
+# Build and scan output
+dist/
+*.sbom.json
+trivy-*.json
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+.claude/settings.local.json

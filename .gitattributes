@@ -1,0 +1,4 @@
+# Files are edited from both Windows and WSL: keep LF in the repository and working tree.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
