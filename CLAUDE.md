@@ -10,7 +10,7 @@ Learning and portfolio project: the Node.js/Express REST API from [`api-serverle
 - EKS is written in Terraform and checked with `validate`, TFLint and Checkov only. It is never applied, for cost reasons.
 - `api-serverless` is a separate repository and stays unchanged.
 
-Work proceeds in phases, one branch and pull request per change. `app/` holds the API, imported unchanged from `api-serverless` (commit `f9c2906`) and still built for Lambda until it is adapted to run in a container.
+Work proceeds in phases, one branch and pull request per change. `app/` holds the API, imported from `api-serverless` (commit `f9c2906`) and adapted to run as a long-lived server in a container.
 
 ## Working agreements
 
@@ -26,3 +26,25 @@ Work proceeds in phases, one branch and pull request per change. `app/` holds th
 - CLI tools are pinned and installed in `~/.local/bin`; versions are listed in `docs/tooling.md`. Update that file when a version changes.
 - Never commit secrets: Vault unseal keys and root tokens stay outside the repository.
 - The repository uses the SHA-256 object format, both locally and on GitHub. Some tools don't fully support it yet. Check each new tool that reads the repository (such as Argo CD, `actions/checkout`, Renovate and the scanners), and expect a failure there to come from the object format.
+
+## App commands
+
+Run from `app/`. Copy `.env.example` to `.env` for local runs.
+
+```sh
+npm ci --ignore-scripts
+npm start                       # server on $PORT (3000); SIGTERM or SIGINT shuts it down cleanly
+npm run migrate                 # apply pending migrations; exits 1 on failure
+npm test                        # unit tests, no database needed
+npm run test:integration        # needs MySQL; DB_USERNAME must be able to create users and grant privileges
+
+npx jest tests/unit/server.test.js            # one file
+```
+
+For integration tests, a local MySQL in Docker is enough:
+
+```sh
+docker run -d --name api-mysql -p 127.0.0.1:3306:3306 -e MYSQL_ROOT_PASSWORD=<password> -e MYSQL_DATABASE=webapp mysql:8.4
+```
+
+Configuration is read from the environment only. `DB_USERNAME`/`DB_PASSWORD` are the credentials the process connects with: the API's data-only user for the server, an admin user for the migrator. When `APP_DB_USERNAME` and `APP_DB_PASSWORD` are both set, the migrator also creates or updates the API's user (`provisionAppUser`). `DB_TLS=true` turns on TLS verified against `certs/rds-global-bundle.pem`, for RDS.
