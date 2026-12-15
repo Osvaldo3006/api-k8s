@@ -10,7 +10,7 @@ Learning and portfolio project: the Node.js/Express REST API from [`api-serverle
 - EKS is written in Terraform and checked with `validate`, TFLint and Checkov only. It is never applied, for cost reasons.
 - `api-serverless` is a separate repository and stays unchanged.
 
-Work proceeds in phases, one branch and pull request per change. Nothing beyond the repository skeleton exists yet.
+Work proceeds in phases, one branch and pull request per change. `app/` holds the API, imported unchanged from `api-serverless` (commit `f9c2906`) and still built for Lambda until it is adapted to run in a container.
 
 ## Working agreements
 
@@ -25,3 +25,4 @@ Work proceeds in phases, one branch and pull request per change. Nothing beyond 
 - Node 24 comes from nvm, which non-interactive shells don't load: prefix Node commands with `. ~/.nvm/nvm.sh &&`.
 - CLI tools are pinned and installed in `~/.local/bin`; versions are listed in `docs/tooling.md`. Update that file when a version changes.
 - Never commit secrets: Vault unseal keys and root tokens stay outside the repository.
+- The repository uses the SHA-256 object format, both locally and on GitHub. Some tools don't fully support it yet. Check each new tool that reads the repository (such as Argo CD, `actions/checkout`, Renovate and the scanners), and expect a failure there to come from the object format.
