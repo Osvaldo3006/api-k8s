@@ -19,6 +19,7 @@ Development runs in WSL 2 (Ubuntu 24.04, kernel 6.18, BTF available) with Docker
 | Vault | 2.2.2 | releases.hashicorp.com |
 | TFLint | 0.66.0 | GitHub release |
 | Checkov | 3.4.15 | pipx |
+| GitHub CLI | 2.107.0 | GitHub's apt repository |
 
 ## WSL resources
 
