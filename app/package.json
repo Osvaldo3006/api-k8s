@@ -1,7 +1,7 @@
 {
-  "name": "serverless-api",
+  "name": "api",
   "version": "1.0.0",
-  "description": "",
+  "description": "REST API for users, products and product images",
   "main": "index.js",
   "engines": {
     "node": ">=24"
@@ -20,7 +20,6 @@
   "license": "ISC",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1164.0",
-    "@aws-sdk/client-secrets-manager": "^3.1164.0",
     "bcryptjs": "^3.0.3",
     "dotenv": "^18.0.10",
     "email-validator": "^2.0.4",
@@ -28,7 +27,6 @@
     "express-fileupload": "^1.4.0",
     "mysql2": "^3.4.1",
     "sequelize": "^6.32.1",
-    "serverless-http": "^4.0.0",
     "umzug": "^3.8.2"
   },
   "devDependencies": {

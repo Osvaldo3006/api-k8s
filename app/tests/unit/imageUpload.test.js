@@ -1,4 +1,4 @@
-const serverless = require("serverless-http");
+const request = require("supertest");
 const bcrypt = require("bcryptjs");
 
 jest.mock("../../src/repositories/userRepository");
@@ -17,34 +17,18 @@ const binaryImage = Buffer.concat([
     Buffer.from(Array.from({ length: 256 }, (_, byte) => byte))
 ]);
 
-function multipartBody(boundary) {
-    return Buffer.concat([
-        Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="image"; filename="a.png"\r\nContent-Type: image/png\r\n\r\n`),
-        binaryImage,
-        Buffer.from(`\r\n--${boundary}--\r\n`)
-    ]);
-}
-
-test("a base64 multipart event from API Gateway reaches S3 byte for byte", async () => {
+test("a multipart upload reaches S3 byte for byte", async () => {
     userRepository.findByUsername.mockResolvedValue({ id: 1, password: bcrypt.hashSync("secret", 4) });
     productRepository.findById.mockResolvedValue({ id: 5, owner_user_id: 1 });
     imageStorage.uploadImage.mockResolvedValue("key/a.png");
     imageRepository.create.mockResolvedValue({ image_id: 9 });
 
-    const boundary = "testboundary";
-    const response = await serverless(app)({
-        httpMethod: "POST",
-        path: "/product/5/image",
-        headers: {
-            "Content-Type": `multipart/form-data; boundary=${boundary}`,
-            Authorization: `Basic ${Buffer.from("jane@example.com:secret").toString("base64")}`
-        },
-        requestContext: {},
-        isBase64Encoded: true,
-        body: multipartBody(boundary).toString("base64")
-    }, {});
+    const response = await request(app)
+        .post("/product/5/image")
+        .set("Authorization", `Basic ${Buffer.from("jane@example.com:secret").toString("base64")}`)
+        .attach("image", binaryImage, { filename: "a.png", contentType: "image/png" });
 
-    expect(response.statusCode).toBe(201);
+    expect(response.status).toBe(201);
     const uploaded = imageStorage.uploadImage.mock.calls[0][0];
     expect(uploaded.mimetype).toBe("image/png");
     expect(Buffer.compare(uploaded.data, binaryImage)).toBe(0);
