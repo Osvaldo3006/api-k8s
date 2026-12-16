@@ -5,6 +5,8 @@ jest.mock("../../src/repositories/userRepository");
 jest.mock("../../src/repositories/productRepository");
 jest.mock("../../src/repositories/imageRepository");
 jest.mock("../../src/services/imageStorage");
+jest.mock("@aws-sdk/client-s3");
+const { S3Client } = require("@aws-sdk/client-s3");
 const userRepository = require("../../src/repositories/userRepository");
 const productRepository = require("../../src/repositories/productRepository");
 const imageRepository = require("../../src/repositories/imageRepository");
@@ -32,4 +34,37 @@ test("a multipart upload reaches S3 byte for byte", async () => {
     const uploaded = imageStorage.uploadImage.mock.calls[0][0];
     expect(uploaded.mimetype).toBe("image/png");
     expect(Buffer.compare(uploaded.data, binaryImage)).toBe(0);
+});
+
+describe("S3 client", () => {
+    const { uploadImage } = jest.requireActual("../../src/services/imageStorage");
+    const image = { name: "a.png", data: binaryImage };
+
+    beforeEach(() => {
+        S3Client.mockClear();
+        process.env.REGION = "us-east-1";
+    });
+
+    afterEach(() => {
+        delete process.env.REGION;
+        delete process.env.S3_ENDPOINT;
+    });
+
+    test("uses AWS S3 in REGION when S3_ENDPOINT is unset", async () => {
+        await uploadImage(image);
+
+        expect(S3Client).toHaveBeenCalledWith({ region: "us-east-1" });
+    });
+
+    test("uses path-style requests against S3_ENDPOINT when it is set", async () => {
+        process.env.S3_ENDPOINT = "http://seaweedfs-s3:8333";
+
+        await uploadImage(image);
+
+        expect(S3Client).toHaveBeenCalledWith({
+            region: "us-east-1",
+            endpoint: "http://seaweedfs-s3:8333",
+            forcePathStyle: true
+        });
+    });
 });
