@@ -3,7 +3,7 @@ const asyncHandler = require("../middleware/asyncHandler");
 const authenticate = require("../middleware/authenticate");
 const requireOwnedProduct = require("../middleware/requireOwnedProduct");
 const { validateFullProduct, validatePartialProduct } = require("../middleware/validateProduct");
-const { health } = require("../controllers/healthController");
+const { health, ready } = require("../controllers/healthController");
 const users = require("../controllers/userController");
 const products = require("../controllers/productController");
 const images = require("../controllers/imageController");
@@ -13,6 +13,7 @@ const router = express.Router();
 const methodNotAllowed = (req, res) => res.sendStatus(405);
 
 router.get("/healthz", health);
+router.get("/readyz", ready);
 
 router.post("/user", asyncHandler(users.createUser));
 router.get("/user/:userId", authenticate, asyncHandler(users.getUser));
@@ -37,6 +38,7 @@ router.delete("/product/:productId/image/:imageId", authenticate,
     requireOwnedProduct("User doesn't have access rights to delete this product's images."), asyncHandler(images.deleteProductImage));
 
 router.all("/healthz", methodNotAllowed);
+router.all("/readyz", methodNotAllowed);
 router.all("/user", methodNotAllowed);
 router.all("/user/:userId", methodNotAllowed);
 router.all("/product", methodNotAllowed);
