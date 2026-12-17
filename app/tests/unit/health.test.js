@@ -3,6 +3,7 @@ const request = require("supertest");
 jest.mock("../../src/config/database");
 const { getSequelize } = require("../../src/config/database");
 const app = require("../../src/app");
+const logger = require("../../src/logger");
 
 describe("health endpoints", () => {
     beforeEach(() => jest.resetAllMocks());
@@ -29,13 +30,13 @@ describe("health endpoints", () => {
             authenticate: jest.fn().mockRejectedValue(new Error("Connection lost"))
         })]
     ])("GET /readyz answers 503 when %s", async (_, arrange) => {
-        jest.spyOn(console, "error").mockImplementation(() => {});
+        jest.spyOn(logger, "error");
         arrange();
 
         const res = await request(app).get("/readyz");
 
         expect(res.status).toBe(503);
-        expect(console.error).toHaveBeenCalled();
+        expect(logger.error).toHaveBeenCalled();
     });
 
     test("an unsupported verb on /readyz answers 405", async () => {

@@ -14,6 +14,7 @@ module.exports = (err, req, res, next) => {
     if (err.status >= 400 && err.status < 500) {
         return res.status(err.status).send({ Status: err.status, Message: "Request is invalid." });
     }
-    console.error("Unhandled error:", err);
+    // pino-http logs it with the request once the response finishes.
+    res.err = err;
     return res.status(500).send({ Status: 500, Message: "Internal server error." });
 };

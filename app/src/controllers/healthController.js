@@ -1,4 +1,5 @@
 const { getSequelize } = require("../config/database");
+const logger = require("../logger");
 
 // Liveness: the process answers. It doesn't touch the database, so an outage doesn't restart the pods.
 const health = (req, res) => {
@@ -14,7 +15,7 @@ const ready = async (req, res) => {
         await sequelize.authenticate();
         res.status(200).send({ Status: 200, Message: "Server is ready." });
     } catch (error) {
-        console.error("Readiness check failed:", error.message);
+        logger.error({ reason: error.message }, "Readiness check failed");
         res.status(503).send({ Status: 503, Message: "Database unavailable." });
     }
 };

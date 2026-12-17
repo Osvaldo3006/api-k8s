@@ -1,6 +1,7 @@
 const path = require("path");
 const { Umzug, SequelizeStorage } = require("umzug");
 const { createSequelize, resolveCredentials } = require("./database");
+const logger = require("../logger");
 
 const SAFE_IDENTIFIER = /^[A-Za-z0-9_]+$/;
 
@@ -23,7 +24,7 @@ function createUmzug(sequelize) {
         migrations: { glob: ["*.js", { cwd: path.join(__dirname, "../../migrations") }] },
         context: sequelize.getQueryInterface(),
         storage: new SequelizeStorage({ sequelize }),
-        logger: console
+        logger
     });
 }
 

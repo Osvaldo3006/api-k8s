@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { Sequelize } = require("sequelize");
+const logger = require("../logger");
 
 const RDS_CA_BUNDLE = path.join(__dirname, "../../certs/rds-global-bundle.pem");
 
@@ -27,7 +28,9 @@ function createSequelize({ username, password }) {
         port: process.env.DB_PORT ? Number(process.env.DB_PORT) : 3306,
         dialect: "mysql",
         dialectOptions: tlsOptions(),
-        timezone: "+00:00"
+        timezone: "+00:00",
+        // Every query, including the readiness probe's, so only at debug.
+        logging: (sql) => logger.debug({ sql }, "SQL query")
     });
 }
 
