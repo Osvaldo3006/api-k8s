@@ -11,11 +11,7 @@ const app = require("../../src/app");
 const newUser = { username: "jane@example.com", password: "secret", first_name: "Jane", last_name: "Doe" };
 
 describe("error handling", () => {
-    beforeEach(() => {
-        jest.resetAllMocks();
-        jest.spyOn(console, "error").mockImplementation(() => {});
-    });
-    afterEach(() => jest.restoreAllMocks());
+    beforeEach(() => jest.resetAllMocks());
 
     test("a database failure answers 500 instead of hanging, and hides the details", async () => {
         productRepository.findById.mockRejectedValue(new Error("connect ETIMEDOUT 10.0.0.1"));

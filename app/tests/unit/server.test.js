@@ -5,11 +5,7 @@ const { closeSequelize } = require("../../src/config/database");
 const { start } = require("../../src/server");
 
 describe("server", () => {
-    beforeEach(() => {
-        jest.resetAllMocks();
-        jest.spyOn(console, "log").mockImplementation(() => {});
-    });
-    afterEach(() => jest.restoreAllMocks());
+    beforeEach(() => jest.resetAllMocks());
 
     test("serves requests until stopped, then closes the database connection once", async () => {
         const { server, stop } = start({ port: 0 });
